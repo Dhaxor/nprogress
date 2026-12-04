@@ -1,3 +1,34 @@
+## [v0.3.0] - December 4, 2026
+
+First release of the community-maintained fork. The original project
+([rstacruz/nprogress]) has been unmaintained since 2020; this fork revives
+it with the most-requested features and fixes, keeping the same
+zero-dependency API.
+
+ * New: `delay` option — don't flash the bar for fast loads. If `done()`
+   is called within the delay, nothing is ever rendered. ([#169])
+ * New: `rtl` option — right-to-left progress bar for RTL languages,
+   with matching CSS. ([#143], [#206])
+ * New: bundled TypeScript definitions (`nprogress.d.ts`), plus
+   `exports`/`types` package metadata.
+ * Fix: no more crashes when the configured `parent` selector matches
+   nothing (unmounted SPAs, missing `<body>`) or when a custom `template`
+   has no bar element — the bar now falls back to `<body>`, and
+   `addClass`/`removeClass` are null-safe. ([#103], [#61])
+ * Fix: `done()` can no longer leave a "phantom" bar behind when a
+   delayed start is pending.
+ * Modernized: mocha 11 + jsdom 22 test harness (up from mocha 2 +
+   jsdom 5), GitHub Actions CI replacing Travis CI, removed dead
+   bower/component/jspm metadata.
+
+[v0.3.0]: https://github.com/Dhaxor/nprogress/compare/v0.2.0...v0.3.0
+[rstacruz/nprogress]: https://github.com/rstacruz/nprogress
+[#169]: https://github.com/rstacruz/nprogress/issues/169
+[#143]: https://github.com/rstacruz/nprogress/issues/143
+[#206]: https://github.com/rstacruz/nprogress/issues/206
+[#103]: https://github.com/rstacruz/nprogress/issues/103
+[#61]: https://github.com/rstacruz/nprogress/issues/61
+
 ## [v0.2.0] - May 13, 2015
 
 This is a maintenance release with cleanups. No functionality changes were introduced.

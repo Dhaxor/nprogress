@@ -1,47 +1,51 @@
 {
   "name": "nprogress",
-  "author": "Rico Sta. Cruz <hi@ricostacruz.com>",
   "description": "Simple slim progress bars",
-  "version": "0.2.0",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/rstacruz/nprogress.git"
+  "version": "0.3.0",
+  "main": "nprogress.js",
+  "types": "nprogress.d.ts",
+  "exports": {
+    ".": {
+      "types": "./nprogress.d.ts",
+      "default": "./nprogress.js"
+    },
+    "./nprogress.js": "./nprogress.js",
+    "./nprogress.css": "./nprogress.css",
+    "./nprogress.d.ts": "./nprogress.d.ts",
+    "./package.json": "./package.json"
   },
+  "files": [
+    "nprogress.js",
+    "nprogress.css",
+    "nprogress.d.ts"
+  ],
   "scripts": {
     "test": "mocha"
   },
-  "main": "nprogress.js",
+  "keywords": [
+    "progress",
+    "progressbar",
+    "loading",
+    "spinner",
+    "ajax"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Dhaxor/nprogress.git"
+  },
+  "homepage": "https://github.com/Dhaxor/nprogress#readme",
+  "bugs": {
+    "url": "https://github.com/Dhaxor/nprogress/issues"
+  },
   "license": "MIT",
+  "author": "Rico Sta. Cruz <hi@ricostacruz.com>",
+  "contributors": [
+    "Dhaxor (https://github.com/Dhaxor)"
+  ],
   "devDependencies": {
-    "chai": "~1.6.1",
-    "jquery": "^3.5.0",
-    "jsdom": "^5.4.3",
-    "mocha": "^2.2.4",
-    "mocha-jsdom": "^0.3.0"
-  },
-  "dependencies": {},
-  "jspm": {
-    "format": "global",
-    "shim": {
-      "nprogress": {
-        "deps": [
-          "./nprogress.css!"
-        ]
-      }
-    },
-    "dependencies": {
-      "css": "*"
-    }
-  },
-  "spm": {
-    "main": "nprogress.js",
-    "output": [
-      "nprogress.css"
-    ],
-    "ignore": [
-      "support",
-      "test",
-      "vendor"
-    ]
+    "chai": "^4.5.0",
+    "jquery": "^3.7.1",
+    "jsdom": "^22.1.0",
+    "mocha": "^11.0.1"
   }
 }

@@ -1,7 +1,7 @@
 NProgress
 =========
 
-[![Status](https://api.travis-ci.org/rstacruz/nprogress.svg?branch=master)](http://travis-ci.org/rstacruz/nprogress) 
+[![CI](https://github.com/Dhaxor/nprogress/actions/workflows/ci.yml/badge.svg)](https://github.com/Dhaxor/nprogress/actions/workflows/ci.yml)
 [![npm version](https://img.shields.io/npm/v/nprogress.png)](https://npmjs.org/package/nprogress "View this project on npm")
 [![jsDelivr Hits](https://data.jsdelivr.com/v1/package/npm/nprogress/badge?style=rounded)](https://www.jsdelivr.com/package/npm/nprogress)
 
@@ -9,6 +9,15 @@ NProgress
 
 Slim progress bars for Ajax'y applications. Inspired by Google, YouTube, and
 Medium.
+
+> **Maintained fork notice** — the original
+> [rstacruz/nprogress](https://github.com/rstacruz/nprogress) has been
+> unmaintained since 2020 (the `nprogress` package on npm is frozen at
+> `0.2.0`, published in 2015). This is a community-maintained fork: same
+> zero-dependency, drop-in API, plus long-requested fixes and features.
+> **All credit for the original library goes to
+> [Rico Sta. Cruz](https://github.com/rstacruz).** Bug reports and pull
+> requests are welcome [here](https://github.com/Dhaxor/nprogress/issues).
 
 Installation
 ------------
@@ -20,18 +29,31 @@ Add [nprogress.js] and [nprogress.css] to your project.
 <link rel='stylesheet' href='nprogress.css'/>
 ```
 
-NProgress is available via [bower] and [npm].
+NProgress is available via [npm].
 
     $ npm install --save nprogress
 
-Also available via [unpkg] CDN:
+> **Using this fork:** the `nprogress` name on npm is owned by the original
+> author, so this maintained fork is installed straight from GitHub:
 
-- https://unpkg.com/nprogress@0.2.0/nprogress.js
-- https://unpkg.com/nprogress@0.2.0/nprogress.css
+    $ npm install --save Dhaxor/nprogress
 
-[bower]: http://bower.io/search/?q=nprogress
+Also available via the [jsDelivr] CDN:
+
+- https://cdn.jsdelivr.net/gh/Dhaxor/nprogress/nprogress.js
+- https://cdn.jsdelivr.net/gh/Dhaxor/nprogress/nprogress.css
+
 [npm]: https://www.npmjs.org/package/nprogress
-[unpkg]: https://unpkg.com/
+[jsDelivr]: https://www.jsdelivr.com/
+
+### TypeScript
+
+This fork bundles its own type definitions (`nprogress.d.ts`), so no
+`@types/nprogress` package is needed.
+
+~~~ ts
+import NProgress from 'nprogress';
+~~~
 
 Basic usage
 -----------
@@ -143,7 +165,7 @@ NProgress.configure({
 
 #### `easing` and `speed`
 Adjust animation settings using *easing* (a CSS easing string)
-and *speed* (in ms). (default: `ease` and `200`)
+and *speed* (in ms). (default: `linear` and `200`)
 
 ~~~ js
 NProgress.configure({ easing: 'ease', speed: 500 });
@@ -177,6 +199,23 @@ specify this to change the parent container. (default: `body`)
 NProgress.configure({ parent: '#container' });
 ~~~
 
+#### `delay`
+Waits this many milliseconds before showing the bar. If `done()` is called
+within the delay, the bar is never shown at all — handy for avoiding a
+flash of the bar on fast loads. (default: `0`)
+
+~~~ js
+NProgress.configure({ delay: 200 }); // don't flash the bar for fast loads
+~~~
+
+#### `rtl`
+Animates the bar right-to-left, for right-to-left (RTL) languages.
+(default: `false`)
+
+~~~ js
+NProgress.configure({ rtl: true });
+~~~
+
 Customization
 -------------
 
@@ -194,14 +233,12 @@ Resources
 Support
 -------
 
-__Bugs and requests__: submit them through the project's issues tracker.<br>
-[![Issues](http://img.shields.io/github/issues/rstacruz/nprogress.svg)]( https://github.com/rstacruz/nprogress/issues )
+__Bugs and requests for this fork__: submit them through this fork's
+[issues tracker](https://github.com/Dhaxor/nprogress/issues).<br>
+[![Issues](https://img.shields.io/github/issues/Dhaxor/nprogress.svg)](https://github.com/Dhaxor/nprogress/issues)
 
 __Questions__: ask them at StackOverflow with the tag *nprogress*.<br>
-[![StackOverflow](http://img.shields.io/badge/stackoverflow-nprogress-brightgreen.svg)]( http://stackoverflow.com/questions/tagged/nprogress )
-
-__Chat__: join us at gitter.im.<br>
-[![Chat](http://img.shields.io/badge/gitter-rstacruz/nprogress-brightgreen.svg)]( https://gitter.im/rstacruz/nprogress )
+[![StackOverflow](https://img.shields.io/badge/stackoverflow-nprogress-brightgreen.svg)](http://stackoverflow.com/questions/tagged/nprogress)
 
 [default template]: https://github.com/rstacruz/nprogress/blob/master/nprogress.js#L31
 [Turbolinks]: https://github.com/rails/turbolinks
@@ -212,7 +249,8 @@ Thanks
 ------
 
 **NProgress** © 2013-2017, Rico Sta. Cruz. Released under the [MIT License].<br>
-Authored and maintained by Rico Sta. Cruz with help from [contributors].
+Authored by Rico Sta. Cruz with help from [contributors].<br>
+This maintained fork: © 2026 [Dhaxor](https://github.com/Dhaxor).
 
 > [ricostacruz.com](http://ricostacruz.com) &nbsp;&middot;&nbsp;
 > GitHub [@rstacruz](https://github.com/rstacruz) &nbsp;&middot;&nbsp;

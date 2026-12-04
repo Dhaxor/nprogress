@@ -53,6 +53,17 @@
           animation: nprogress-spinner 400ms linear infinite;
 }
 
+/* Right-to-left support: NProgress.configure({ rtl: true }) */
+#nprogress.nprogress-rtl .peg {
+  left: 0px;
+  right: auto;
+}
+
+#nprogress.nprogress-rtl .spinner {
+  left: 15px;
+  right: auto;
+}
+
 .nprogress-custom-parent {
   overflow: hidden;
   position: relative;

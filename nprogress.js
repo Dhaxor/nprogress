@@ -14,7 +14,7 @@
 })(this, function() {
   var NProgress = {};
 
-  NProgress.version = '0.2.0';
+  NProgress.version = '0.3.0';
 
   var Settings = NProgress.settings = {
     minimum: 0.08,
@@ -27,6 +27,8 @@
     barSelector: '[role="bar"]',
     spinnerSelector: '[role="spinner"]',
     parent: 'body',
+    delay: 0,
+    rtl: false,
     template: '<div class="bar" role="bar"><div class="peg"></div></div><div class="spinner" role="spinner"><div class="spinner-icon"></div></div>'
   };
 
@@ -54,6 +56,22 @@
   NProgress.status = null;
 
   /**
+   * (Internal) Timer handle used while a delayed start is pending.
+   */
+  var delayTimer = null;
+
+  /**
+   * (Internal) Cancels a pending delayed start. Used when the bar is
+   * explicitly set, completed or removed before the delay elapses.
+   */
+  function clearDelay() {
+    if (delayTimer) {
+      clearTimeout(delayTimer);
+      delayTimer = null;
+    }
+  }
+
+  /**
    * Sets the progress bar status, where `n` is a number from `0.0` to `1.0`.
    *
    *     NProgress.set(0.4);
@@ -61,15 +79,19 @@
    */
 
   NProgress.set = function(n) {
+    clearDelay();
+
     var started = NProgress.isStarted();
 
     n = clamp(n, Settings.minimum, 1);
     NProgress.status = (n === 1 ? null : n);
 
     var progress = NProgress.render(!started),
-        bar      = progress.querySelector(Settings.barSelector),
+        bar      = progress ? progress.querySelector(Settings.barSelector) : null,
         speed    = Settings.speed,
         ease     = Settings.easing;
+
+    if (!progress) return this;
 
     progress.offsetWidth; /* Repaint */
 
@@ -78,7 +100,7 @@
       if (Settings.positionUsing === '') Settings.positionUsing = NProgress.getPositioningCSS();
 
       // Add transition
-      css(bar, barPositionCSS(n, speed, ease));
+      if (bar) css(bar, barPositionCSS(n, speed, ease));
 
       if (n === 1) {
         // Fade out
@@ -118,8 +140,6 @@
    *
    */
   NProgress.start = function() {
-    if (!NProgress.status) NProgress.set(0);
-
     var work = function() {
       setTimeout(function() {
         if (!NProgress.status) return;
@@ -127,6 +147,21 @@
         work();
       }, Settings.trickleSpeed);
     };
+
+    if (!NProgress.status) {
+      if (Settings.delay > 0 && !delayTimer) {
+        // Wait before showing the bar. If `done()`, `set()` or `remove()`
+        // happens first, the delayed show is cancelled and nothing is
+        // ever rendered. (See the `delay` setting.)
+        delayTimer = setTimeout(function() {
+          delayTimer = null;
+          if (!NProgress.status) NProgress.set(0);
+          if (Settings.trickle) work();
+        }, Settings.delay);
+      } else if (!delayTimer) {
+        NProgress.set(0);
+      }
+    }
 
     if (Settings.trickle) work();
 
@@ -146,6 +181,10 @@
    */
 
   NProgress.done = function(force) {
+    // Cancel any pending delayed start: if we're finishing (or force-showing)
+    // within the delay window, the bar shouldn't pop in afterwards.
+    clearDelay();
+
     if (!force && !NProgress.status) return this;
 
     return NProgress.inc(0.3 + 0.5 * Math.random()).set(1);
@@ -222,7 +261,14 @@
    */
 
   NProgress.render = function(fromStart) {
-    if (NProgress.isRendered()) return document.getElementById('nprogress');
+    if (NProgress.isRendered()) {
+      var current = document.getElementById('nprogress');
+      // Keep the RTL class in sync even if the setting changed after
+      // the bar was first rendered.
+      if (Settings.rtl) addClass(current, 'nprogress-rtl');
+      else removeClass(current, 'nprogress-rtl');
+      return current;
+    }
 
     addClass(document.documentElement, 'nprogress-busy');
 
@@ -230,26 +276,34 @@
     progress.id = 'nprogress';
     progress.innerHTML = Settings.template;
 
-
+    if (Settings.rtl) addClass(progress, 'nprogress-rtl');
 
     var bar = progress.querySelector(Settings.barSelector),
-        perc = fromStart ? '-100' : toBarPerc(NProgress.status || 0),
+        perc = toBarPerc(fromStart ? 0 : (NProgress.status || 0)),
         parent = isDOM(Settings.parent)
           ? Settings.parent
           : document.querySelector(Settings.parent),
-        spinner
+        spinner;
 
-    css(bar, {
-      transition: 'all 0 linear',
-      transform: 'translate3d(' + perc + '%,0,0)'
-    });
+    if (bar) {
+      css(bar, {
+        transition: 'all 0 linear',
+        transform: 'translate3d(' + perc + '%,0,0)'
+      });
+    }
 
     if (!Settings.showSpinner) {
       spinner = progress.querySelector(Settings.spinnerSelector);
       spinner && removeElement(spinner);
     }
 
-    if (parent != document.body) {
+    // Fall back to <body> when the configured parent is missing (e.g. it is
+    // not mounted yet, or was removed in the meantime). Prevents
+    // "Cannot set property 'className' of null" crashes. (#103)
+    if (!parent) parent = document.body;
+    if (!parent) return null;
+
+    if (parent !== document.body) {
       addClass(parent, 'nprogress-custom-parent');
     }
 
@@ -262,11 +316,12 @@
    */
 
   NProgress.remove = function() {
+    clearDelay();
     removeClass(document.documentElement, 'nprogress-busy');
     var parent = isDOM(Settings.parent)
       ? Settings.parent
-      : document.querySelector(Settings.parent)
-    removeClass(parent, 'nprogress-custom-parent')
+      : document.querySelector(Settings.parent);
+    if (parent) removeClass(parent, 'nprogress-custom-parent');
     var progress = document.getElementById('nprogress');
     progress && removeElement(progress);
   };
@@ -333,7 +388,7 @@
    */
 
   function toBarPerc(n) {
-    return (-1 + n) * 100;
+    return Settings.rtl ? (1 - n) * 100 : (-1 + n) * 100;
   }
 
 
@@ -350,7 +405,9 @@
     } else if (Settings.positionUsing === 'translate') {
       barCSS = { transform: 'translate('+toBarPerc(n)+'%,0)' };
     } else {
-      barCSS = { 'margin-left': toBarPerc(n)+'%' };
+      barCSS = Settings.rtl
+        ? { 'margin-right': toBarPerc(n)+'%' }
+        : { 'margin-left': toBarPerc(n)+'%' };
     }
 
     barCSS.transition = 'all '+speed+'ms '+ease;
@@ -451,6 +508,8 @@
    */
 
   function addClass(element, name) {
+    if (!element) return;
+
     var oldList = classList(element),
         newList = oldList + name;
 
@@ -465,6 +524,8 @@
    */
 
   function removeClass(element, name) {
+    if (!element) return;
+
     var oldList = classList(element),
         newList;
 
